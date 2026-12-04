@@ -28,11 +28,11 @@ Objetivo: llevar el esquema a convenciones PostgreSQL/Supabase sin romper la app
 - FKs de `documentos` hacia `clubes`, `contabilidad`, `personal` y `programas`.
 - FK de `documentos.nomina_id` hacia `contabilidad(id_contabilidad)` aplicada.
 - Inventario de columnas `_id` sin FK queda limpio para tablas base no staging.
+- `programas`, `conceptos` y `entidades` tienen `club_id` y pertenencia/permisos unificados mediante `can_access_club` / `can_edit_club` (`20260807130000_unificar_pertenencia_y_permisos_rls.sql`). `categorias` se mantiene global a propósito (catálogo compartido entre clubes).
+- Generación de tipos Supabase integrada en el flujo habitual: `database.types.ts` se regenera en casi cada feature (ver commits `f6c6f1c`, `2f16a92`, `4c429a8`).
 
 ## Pendientes probables
 
-- Revisar si `programas`, `conceptos`, `entidades`, `categorias` son globales o por club.
-- Revisar la convivencia entre `documentos` y `contabilidad_documentos`.
-- Revisar politicas redundantes que sigan solapadas tras endurecer RLS.
-- Usar `2026-06-03_fk_candidates.sql` para preparar la siguiente migracion de foreign keys.
-- Generar tipos Supabase cuando exista `SUPABASE_ACCESS_TOKEN`.
+- `contabilidad_documentos` sigue existiendo en el esquema (con sus propias políticas RLS en `20260807130000_unificar_pertenencia_y_permisos_rls.sql`) pero el código de la app ya no la referencia: valorar si se puede retirar la tabla o si aún guarda datos históricos que haya que conservar/migrar.
+- Revisar si quedan políticas redundantes tras `20260807130000_unificar_pertenencia_y_permisos_rls.sql`; esa migración ya consolidó la mayoría, pero no se ha hecho una auditoría posterior.
+- Usar `2026-06-03_fk_candidates.sql` para preparar la siguiente migración de foreign keys: sigue sin aplicarse, no hay migraciones de FKs posteriores a 2026-06-03.
